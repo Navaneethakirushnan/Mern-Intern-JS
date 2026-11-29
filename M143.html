@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Product Cards</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 p-8">
+
+    <h1 class="text-3xl font-bold mb-6">
+        Our Products
+    </h1>
+
+    <div id="products"
+         class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    </div>
+
+    <script>
+        const products = [
+            { name: "Laptop", price: 55000 },
+            { name: "Headphones", price: 2000 },
+            { name: "Keyboard", price: 1500 }
+        ];
+
+        const container = document.getElementById("products");
+
+        products.forEach(product => {
+
+            const card = document.createElement("div");
+
+            card.className =
+                "bg-white p-5 rounded-lg shadow";
+
+            const title = document.createElement("h2");
+            title.className = "text-xl font-bold";
+            title.textContent = product.name;
+
+            const price = document.createElement("p");
+            price.className = "text-green-600 mt-2";
+            price.textContent = "₹" + product.price;
+
+            card.append(title, price);
+
+            container.append(card);
+        });
+    </script>
+
+</body>
+</html>
