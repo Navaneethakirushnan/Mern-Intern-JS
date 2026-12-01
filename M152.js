@@ -1,0 +1,1 @@
+passwordInput.type = checkbox.checked ? "text" : "password";

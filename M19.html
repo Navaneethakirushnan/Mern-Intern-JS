@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My To-Do App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 550px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 8px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 9px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin: 20px 0;
+        }
+
+        .filters button {
+            flex: 1;
+            background: #64748b;
+        }
+
+        .filters button.active {
+            background: #2563eb;
+        }
+
+        ul {
+            padding: 0;
+            list-style: none;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        li span {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+
+        .clear-btn {
+            background: #dc2626;
+            width: 100%;
+        }
+
+        .empty {
+            text-align: center;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>My Tasks</h2>
+
+    <!-- Add Task -->
+    <div class="input-section">
+
+        <input
+            type="text"
+            id="taskInput"
+            placeholder="Enter a task"
+        >
+
+        <button id="addBtn">Add</button>
+
+    </div>
+
+    <!-- Pending Count -->
+    <p>
+        Pending Tasks:
+        <span id="pendingCount">0</span>
+    </p>
+
+    <!-- Filters -->
+    <div class="filters">
+
+        <button class="active" data-filter="all">All</button>
+
+        <button data-filter="active">Active</button>
+
+        <button data-filter="completed">Completed</button>
+
+    </div>
+
+    <!-- Task List -->
+    <ul id="taskList"></ul>
+
+    <!-- Clear Completed -->
+    <button id="clearCompleted" class="clear-btn">
+        Clear Completed
+    </button>
+
+
+    <script>
+
+        // Select HTML elements
+
+        const taskInput = document.querySelector("#taskInput");
+
+        const addBtn = document.querySelector("#addBtn");
+
+        const taskList = document.querySelector("#taskList");
+
+        const pendingCount = document.querySelector("#pendingCount");
+
+        const clearCompleted =
+            document.querySelector("#clearCompleted");
+
+
+        // Load saved tasks
+
+        let tasks = JSON.parse(
+            localStorage.getItem("tasks") ?? "[]"
+        );
+
+        let currentFilter = "all";
+
+
+        // Save tasks to localStorage
+
+        function saveTasks() {
+
+            localStorage.setItem(
+                "tasks",
+                JSON.stringify(tasks)
+            );
+
+        }
+
+
+        // Update pending task count
+
+        function updateCount() {
+
+            const pending = tasks.filter(
+                task => !task.completed
+            ).length;
+
+            pendingCount.textContent = pending;
+
+        }
+
+
+        // Display tasks
+
+        function displayTasks() {
+
+            taskList.innerHTML = "";
+
+            // Apply selected filter
+
+            const filteredTasks = tasks.filter(task => {
+
+                if (currentFilter === "active") {
+                    return !task.completed;
+                }
+
+                if (currentFilter === "completed") {
+                    return task.completed;
+                }
+
+                return true;
+
+            });
+
+
+            // Display each task
+
+            if (filteredTasks.length === 0) {
+
+                const li = document.createElement("li");
+
+                li.className = "empty";
+
+                li.textContent = "No tasks found";
+
+                taskList.append(li);
+
+            }
+
+
+            filteredTasks.forEach(task => {
+
+                const index = tasks.indexOf(task);
+
+                const li = document.createElement("li");
+
+
+                // Checkbox
+
+                const checkbox = document.createElement("input");
+
+                checkbox.type = "checkbox";
+
+                checkbox.checked = task.completed;
+
+
+                // Task text
+
+                const span = document.createElement("span");
+
+                span.textContent = task.text;
+
+                if (task.completed) {
+
+                    span.classList.add("completed");
+
+                }
+
+
+                // Edit task on double click
+
+                span.addEventListener("dblclick", () => {
+
+                    const newText = prompt(
+                        "Edit your task:",
+                        task.text
+                    );
+
+                    if (
+                        newText !== null &&
+                        newText.trim() !== ""
+                    ) {
+
+                        task.text = newText.trim();
+
+                        saveTasks();
+
+                        displayTasks();
+
+                    }
+
+                });
+
+
+                // Complete task
+
+                checkbox.addEventListener("change", () => {
+
+                    tasks[index].completed = checkbox.checked;
+
+                    saveTasks();
+
+                    displayTasks();
+
+                });
+
+
+                // Delete button
+
+                const deleteBtn = document.createElement("button");
+
+                deleteBtn.textContent = "Delete";
+
+                deleteBtn.className = "delete-btn";
+
+
+                deleteBtn.addEventListener("click", () => {
+
+                    tasks.splice(index, 1);
+
+                    saveTasks();
+
+                    displayTasks();
+
+                });
+
+
+                // Add elements to list item
+
+                li.append(
+                    checkbox,
+                    span,
+                    deleteBtn
+                );
+
+                taskList.append(li);
+
+            });
+
+
+            updateCount();
+
+        }
+
+
+        // Add new task
+
+        function addTask() {
+
+            const text = taskInput.value.trim();
+
+            if (text === "") return;
+
+
+            tasks.push({
+
+                text: text,
+
+                completed: false
+
+            });
+
+
+            taskInput.value = "";
+
+            saveTasks();
+
+            displayTasks();
+
+        }
+
+
+        addBtn.addEventListener("click", addTask);
+
+
+        // Add task using Enter key
+
+        taskInput.addEventListener("keydown", event => {
+
+            if (event.key === "Enter") {
+
+                addTask();
+
+            }
+
+        });
+
+
+        // Filter buttons
+
+        document.querySelectorAll("[data-filter]").forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                currentFilter = button.dataset.filter;
+
+
+                // Update active filter button
+
+                document.querySelectorAll("[data-filter]").forEach(btn => {
+
+                    btn.classList.remove("active");
+
+                });
+
+                button.classList.add("active");
+
+
+                displayTasks();
+
+            });
+
+        });
+
+
+        // Clear completed tasks
+
+        clearCompleted.addEventListener("click", () => {
+
+            tasks = tasks.filter(
+                task => !task.completed
+            );
+
+            saveTasks();
+
+            displayTasks();
+
+        });
+
+
+        // Initial display
+
+        displayTasks();
+
+    </script>
+
+</body>
+
+</html>

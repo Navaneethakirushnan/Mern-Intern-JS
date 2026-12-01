@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Countdown</title>
+</head>
+<body>
+
+    <h2>Countdown Timer</h2>
+
+    <h1 id="count">5</h1>
+
+    <script>
+
+        let count = 5;
+
+        const timer = setInterval(() => {
+
+            count--;
+
+            document.querySelector("#count").textContent = count;
+
+            if (count === 0) {
+
+                clearInterval(timer);
+
+                console.log("Countdown finished!");
+
+            }
+
+        }, 1000);
+
+    </script>
+
+</body>
+</html>

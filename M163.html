@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Session Form</title>
+</head>
+<body>
+
+    <h2>Registration Form</h2>
+
+    <form id="myForm">
+
+        <label>Name:</label>
+        <input type="text" id="name">
+
+        <br><br>
+
+        <label>Email:</label>
+        <input type="email" id="email">
+
+        <br><br>
+
+        <button type="submit">Submit</button>
+
+    </form>
+
+    <script>
+        const name = document.querySelector("#name");
+        const email = document.querySelector("#email");
+
+        // Restore saved values
+        name.value = sessionStorage.getItem("name") ?? "";
+        email.value = sessionStorage.getItem("email") ?? "";
+
+        // Save values whenever user types
+        name.addEventListener("input", () => {
+            sessionStorage.setItem("name", name.value);
+        });
+
+        email.addEventListener("input", () => {
+            sessionStorage.setItem("email", email.value);
+        });
+
+        // Prevent page reload
+        document.querySelector("#myForm").addEventListener("submit", (event) => {
+            event.preventDefault();
+            alert("Form submitted!");
+        });
+    </script>
+
+</body>
+</html>

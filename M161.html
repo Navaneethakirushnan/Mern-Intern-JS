@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Theme Selection</title>
+</head>
+<body>
+
+    <h2>Choose Theme</h2>
+
+    <button id="light">Light Mode</button>
+    <button id="dark">Dark Mode</button>
+
+    <script>
+        const light = document.querySelector("#light");
+        const dark = document.querySelector("#dark");
+
+        function applyTheme(theme) {
+            document.body.style.backgroundColor =
+                theme === "dark" ? "black" : "white";
+
+            document.body.style.color =
+                theme === "dark" ? "white" : "black";
+        }
+
+        const savedTheme = localStorage.getItem("theme") ?? "light";
+
+        applyTheme(savedTheme);
+
+        light.addEventListener("click", () => {
+            localStorage.setItem("theme", "light");
+            applyTheme("light");
+        });
+
+        dark.addEventListener("click", () => {
+            localStorage.setItem("theme", "dark");
+            applyTheme("dark");
+        });
+    </script>
+
+</body>
+</html>
